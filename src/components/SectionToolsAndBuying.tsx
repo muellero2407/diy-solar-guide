@@ -7,6 +7,7 @@ type ShadingLevel = 'keine' | 'leicht' | 'mittel';
 type MountLocation = 'balkon' | 'flachdach' | 'garten' | 'fassade';
 type HousingType = 'miete' | 'eigentum';
 type PriorityType = 'leichtgewicht' | 'maximalertrag' | 'budget';
+type BatteryOption = 0 | 5 | 10;
 
 const MONTH_WEIGHTS = [
   { label: 'Jan', share: 0.032 },
@@ -23,14 +24,23 @@ const MONTH_WEIGHTS = [
   { label: 'Dez', share: 0.016 },
 ];
 
+const MODULE_WP_OPTIONS = [
+  { wp: 485, label: '485 Wp', modules: '1× 485 W' },
+  { wp: 970, label: '970 Wp', modules: '2× 485 W' },
+  { wp: 1455, label: '1.455 Wp', modules: '3× 485 W' },
+  { wp: 1940, label: '1.940 Wp', modules: '4× 485 W' },
+  { wp: 2000, label: '2.000 Wp', modules: 'Max-Limit' },
+];
+
 export function SectionToolsAndBuying() {
   // Yield Calculator State
-  const [moduleWp, setModuleWp] = useState<number>(880);
+  const [moduleWp, setModuleWp] = useState<number>(970);
   const [orientation, setOrientation] = useState<Orientation>('sued');
-  const [tilt, setTilt] = useState<number>(30);
+  const [tilt, setTilt] = useState<number>(20);
   const [shading, setShading] = useState<ShadingLevel>('keine');
+  const [batteryKwh, setBatteryKwh] = useState<BatteryOption>(0);
+  const [annualConsumptionKwh, setAnnualConsumptionKwh] = useState<number>(3200);
   const [electricityPrice, setElectricityPrice] = useState<number>(0.34);
-  const [selfConsumptionPct, setSelfConsumptionPct] = useState<number>(75);
 
   // Buying Decision Matrix State
   const [location, setLocation] = useState<MountLocation>('balkon');
@@ -54,11 +64,13 @@ export function SectionToolsAndBuying() {
         ? 1.0
         : tilt === 30
           ? 1.0
-          : tilt === 15
-            ? 0.93
-            : tilt === 45
-              ? 0.97
-              : 0.72;
+          : tilt === 20
+            ? 0.96
+            : tilt === 15
+              ? 0.93
+              : tilt === 45
+                ? 0.97
+                : 0.72;
 
     const shadingFactor: Record<ShadingLevel, number> = {
       keine: 1.0,
@@ -66,14 +78,16 @@ export function SectionToolsAndBuying() {
       mittel: 0.65,
     };
 
-    // 800W Inverter clipping loss when moduleWp exceeds ~1000 Wp (especially on South orientation)
+    // 800W Inverter clipping loss when moduleWp exceeds ~1000 Wp; DC battery captures midday peaks
     const ratio = moduleWp / 800;
-    const clippingFactor =
+    const baseClipping =
       ratio <= 1.25
         ? 0.98
         : orientation === 'ost_west'
           ? 0.93
           : Math.max(0.76, 1 - (ratio - 1.25) * 0.14);
+    const clippingFactor =
+      batteryKwh > 0 && ratio > 1.25 ? Math.min(0.97, baseClipping + 0.1) : baseClipping;
 
     const grossYieldKwh = Math.round(
       (moduleWp / 1000) *
@@ -84,9 +98,40 @@ export function SectionToolsAndBuying() {
         clippingFactor
     );
 
-    const usableKwh = Math.round(grossYieldKwh * (selfConsumptionPct / 100));
+    const safeConsumption = Math.max(400, annualConsumptionKwh || 0);
+
+    // Direct self-consumption depends on household load vs. solar yield, boosted by battery storage
+    const orientationBonus = orientation === 'ost_west' ? 0.07 : 0;
+    const directShare = Math.min(
+      0.86,
+      Math.max(0.32, 0.35 + (safeConsumption / Math.max(grossYieldKwh * 4.5, 1)) * 0.45 + orientationBonus)
+    );
+
+    const effectiveShare =
+      batteryKwh === 0
+        ? directShare
+        : batteryKwh === 5
+          ? Math.min(0.9, Math.max(directShare, 0.83))
+          : Math.min(0.95, Math.max(directShare, 0.9));
+
+    // Account for ~7% round-trip storage loss on the battery-shifted share
+    const storedFraction = Math.max(0, effectiveShare - directShare);
+    const usableBeforeCap = Math.round(
+      grossYieldKwh * (directShare + storedFraction * 0.93)
+    );
+    const usableKwh = Math.min(safeConsumption, usableBeforeCap);
+    const effectiveSelfSharePct =
+      grossYieldKwh > 0 ? Math.min(100, Math.round((usableKwh / grossYieldKwh) * 100)) : 0;
+    const coveragePct =
+      safeConsumption > 0 ? Math.min(100, Math.round((usableKwh / safeConsumption) * 100)) : 0;
+
     const annualSavingsEur = Math.round(usableKwh * electricityPrice);
-    const estSetCost = moduleWp >= 1500 ? 590 : 340;
+
+    const baseSetCost =
+      moduleWp <= 485 ? 249 : moduleWp <= 970 ? 349 : moduleWp <= 1455 ? 479 : 599;
+    const batteryCost = batteryKwh === 5 ? 1150 : batteryKwh === 10 ? 1990 : 0;
+    const estSetCost = baseSetCost + batteryCost;
+
     const paybackYears = annualSavingsEur > 0 ? (estSetCost / annualSavingsEur).toFixed(1) : '–';
     const co2SavedKg = Math.round(grossYieldKwh * 0.38);
 
@@ -100,6 +145,8 @@ export function SectionToolsAndBuying() {
     return {
       grossYieldKwh,
       usableKwh,
+      effectiveSelfSharePct,
+      coveragePct,
       annualSavingsEur,
       estSetCost,
       paybackYears,
@@ -107,7 +154,7 @@ export function SectionToolsAndBuying() {
       monthlyKwh,
       maxMonthKwh,
     };
-  }, [moduleWp, orientation, tilt, shading, electricityPrice, selfConsumptionPct]);
+  }, [moduleWp, orientation, tilt, shading, batteryKwh, annualConsumptionKwh, electricityPrice]);
 
   const rankedSets = useMemo(() => {
     return [...SOLARHANDEL_SETS]
@@ -140,8 +187,8 @@ export function SectionToolsAndBuying() {
             </h2>
             <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
               Berechnen Sie auf Basis typischer deutscher Globalstrahlungsdaten (PVGIS-Methodik),
-              wie viele Kilowattstunden pro Jahr entstehen, wie stark Verschattung wirkt und wann
-              sich Ihre Investition bezahlt macht.
+              wie viele Kilowattstunden pro Jahr entstehen, wie sich ein Speicher auswirkt und
+              welchen Anteil Ihres Stromverbrauchs Sie selbst decken.
             </p>
           </div>
 
@@ -153,30 +200,39 @@ export function SectionToolsAndBuying() {
                 <span>Anlagen-Parameter einstellen</span>
               </div>
 
-              {/* Modulleistung */}
+              {/* Modulleistung in 485-W-Schritten oder 2000 Wp */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-slate-700">Modulleistung gesamt (Wp)</span>
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-medium text-slate-700">Modulleistung (485-W-Schritte)</span>
                   <span
-                    className="font-semibold text-slate-900 tabular-nums"
+                    className="font-semibold text-slate-900 tabular-nums whitespace-nowrap"
                     style={{ fontFamily: 'var(--font-mono)' }}
                   >
-                    {moduleWp} Wp (800 W Wechselrichter)
+                    {moduleWp.toLocaleString('de-DE')} Wp · 800 W WR
                   </span>
                 </div>
-                <div className="grid grid-cols-4 gap-1.5">
-                  {[800, 880, 1000, 1800].map((wp) => (
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+                  {MODULE_WP_OPTIONS.map((opt) => (
                     <button
-                      key={wp}
+                      key={opt.wp}
                       type="button"
-                      onClick={() => setModuleWp(wp)}
-                      className={`py-2 px-2 text-xs font-medium rounded-lg border tabular-nums transition-colors ${
-                        moduleWp === wp
+                      onClick={() => setModuleWp(opt.wp)}
+                      className={`py-2 px-1.5 text-center rounded-lg border tabular-nums transition-colors ${
+                        moduleWp === opt.wp
                           ? 'bg-slate-900 text-white border-slate-900'
                           : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
                       }`}
                     >
-                      {wp} Wp
+                      <span className="block text-xs font-semibold whitespace-nowrap">
+                        {opt.label}
+                      </span>
+                      <span
+                        className={`block text-[10px] whitespace-nowrap ${
+                          moduleWp === opt.wp ? 'text-slate-300' : 'text-slate-500'
+                        }`}
+                      >
+                        {opt.modules}
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -202,7 +258,7 @@ export function SectionToolsAndBuying() {
                       onClick={() => {
                         setOrientation(opt.id);
                         if (opt.id === 'fassade') setTilt(90);
-                        else if (tilt === 90) setTilt(30);
+                        else if (tilt === 90) setTilt(20);
                       }}
                       className={`py-2 px-3 text-xs font-medium rounded-lg border text-left transition-colors ${
                         orientation === opt.id
@@ -216,19 +272,19 @@ export function SectionToolsAndBuying() {
                 </div>
               </div>
 
-              {/* Neigungswinkel */}
+              {/* Neigungswinkel mit 20° */}
               {orientation !== 'fassade' && (
                 <div className="space-y-2">
                   <span className="text-xs font-medium text-slate-700 block">
-                    Neigungswinkel der Module
+                    Modulneigung
                   </span>
-                  <div className="grid grid-cols-4 gap-1.5">
-                    {[15, 30, 45, 90].map((angle) => (
+                  <div className="grid grid-cols-5 gap-1.5">
+                    {[15, 20, 30, 45, 90].map((angle) => (
                       <button
                         key={angle}
                         type="button"
                         onClick={() => setTilt(angle)}
-                        className={`py-2 px-2 text-xs font-medium rounded-lg border tabular-nums transition-colors ${
+                        className={`py-2 px-1.5 text-xs font-medium rounded-lg border tabular-nums transition-colors ${
                           tilt === angle
                             ? 'bg-slate-900 text-white border-slate-900'
                             : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
@@ -268,8 +324,61 @@ export function SectionToolsAndBuying() {
                 </div>
               </div>
 
-              {/* Strompreis & Eigenverbrauch */}
+              {/* Batterieoption */}
+              <div className="space-y-2">
+                <span className="text-xs font-medium text-slate-700 block">
+                  Batteriespeicher (optional)
+                </span>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {(
+                    [
+                      { id: 0, label: 'Ohne Speicher' },
+                      { id: 5, label: '5 kWh Speicher' },
+                      { id: 10, label: '10 kWh Speicher' },
+                    ] as const
+                  ).map((bat) => (
+                    <button
+                      key={bat.id}
+                      type="button"
+                      onClick={() => setBatteryKwh(bat.id)}
+                      className={`py-2 px-2 text-xs font-medium rounded-lg border tabular-nums transition-colors whitespace-nowrap ${
+                        batteryKwh === bat.id
+                          ? 'bg-slate-900 text-white border-slate-900'
+                          : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                      }`}
+                    >
+                      {bat.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Jährlicher Stromverbrauch & Strompreis */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                <label className="space-y-1.5 block">
+                  <span className="text-xs font-medium text-slate-700 block">
+                    Ihr Stromverbrauch (kWh/Jahr)
+                  </span>
+                  <div className="relative">
+                    <input
+                      type="number"
+                      min={400}
+                      max={15000}
+                      step={100}
+                      value={annualConsumptionKwh}
+                      onChange={(e) => {
+                        const val = parseInt(e.target.value, 10);
+                        setAnnualConsumptionKwh(Number.isNaN(val) ? 0 : Math.max(0, val));
+                      }}
+                      className="w-full pr-14 pl-3 py-2 text-sm bg-white border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:border-amber-600"
+                      style={{ fontFamily: 'var(--font-mono)' }}
+                    />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500 pointer-events-none">
+                      kWh
+                    </span>
+                  </div>
+                </label>
+
                 <label className="space-y-1.5 block">
                   <div className="flex justify-between text-xs">
                     <span className="font-medium text-slate-700">Strompreis</span>
@@ -287,28 +396,7 @@ export function SectionToolsAndBuying() {
                     step="0.01"
                     value={electricityPrice}
                     onChange={(e) => setElectricityPrice(parseFloat(e.target.value))}
-                    className="w-full accent-amber-600"
-                  />
-                </label>
-
-                <label className="space-y-1.5 block">
-                  <div className="flex justify-between text-xs">
-                    <span className="font-medium text-slate-700">Eigenverbrauch</span>
-                    <span
-                      className="font-semibold text-slate-900 tabular-nums"
-                      style={{ fontFamily: 'var(--font-mono)' }}
-                    >
-                      {selfConsumptionPct} %
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min="50"
-                    max="95"
-                    step="5"
-                    value={selfConsumptionPct}
-                    onChange={(e) => setSelfConsumptionPct(parseInt(e.target.value, 10))}
-                    className="w-full accent-amber-600"
+                    className="w-full accent-amber-600 mt-2.5"
                   />
                 </label>
               </div>
@@ -336,6 +424,15 @@ export function SectionToolsAndBuying() {
                   </div>
                 </div>
                 <div className="space-y-1">
+                  <div className="text-xs text-slate-500">Verbrauchsdeckung</div>
+                  <div
+                    className="text-2xl font-bold text-slate-900 tabular-nums"
+                    style={{ fontFamily: 'var(--font-mono)' }}
+                  >
+                    {yieldCalc.coveragePct} %
+                  </div>
+                </div>
+                <div className="space-y-1">
                   <div className="text-xs text-slate-500">Amortisation</div>
                   <div
                     className="text-2xl font-bold text-slate-900 tabular-nums"
@@ -344,25 +441,17 @@ export function SectionToolsAndBuying() {
                     {yieldCalc.paybackYears} Jahre
                   </div>
                 </div>
-                <div className="space-y-1">
-                  <div className="text-xs text-slate-500">CO₂-Einsparung</div>
-                  <div
-                    className="text-2xl font-bold text-slate-900 tabular-nums"
-                    style={{ fontFamily: 'var(--font-mono)' }}
-                  >
-                    {yieldCalc.co2SavedKg} kg
-                  </div>
-                </div>
               </div>
 
               {/* Monthly Yield Bar Chart */}
               <div className="space-y-3">
-                <div className="flex items-center justify-between text-xs text-slate-600">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
                   <span className="font-semibold text-slate-900">
                     Geschätzte Monatsverteilung (kWh)
                   </span>
                   <span className="tabular-nums">
-                    Eigenverbrauch: {yieldCalc.usableKwh} kWh / Jahr
+                    Eigenverbrauch: {yieldCalc.usableKwh} kWh ({yieldCalc.effectiveSelfSharePct} %) ·{' '}
+                    {yieldCalc.co2SavedKg} kg CO₂ · Richtpreis ~{yieldCalc.estSetCost.toLocaleString('de-DE')} €
                   </span>
                 </div>
 
