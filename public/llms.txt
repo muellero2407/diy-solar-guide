@@ -1,0 +1,21 @@
+# PV-Ratgeber (diy-solar-guide.com)
+
+> Unabhängige deutschsprachige Wissensplattform für steckerfertige Solaranlagen („Balkonkraftwerk selber bauen“): Technik-Grundlagen nach Solarpaket I (800 W Wechselrichter / bis 2.000 Wp Modulleistung), Marktstammdatenregister-Anmeldung, Mietrecht (§ 554 BGB), Montage-Masterclass, PVGIS-Ertragsrechner und Kaufberatung mit Partnerlinks zu Solarhandel24.
+
+## Kerninhalte
+
+- [Startseite & Gesamtratgeber (HTML)](https://diy-solar-guide.com/): Vollständiges Praxis-Handbuch inklusive interaktivem Ertragsrechner, Standort-Checkliste, Vermieter-Musterschreiben und Set-Berater.
+- [Startseite als Markdown](https://diy-solar-guide.com/index.md): Kompakte Markdown-Fassung aller vier Themenbereiche für KI-Agenten.
+
+## Interaktive Tools & Agenten-Schnittstelle
+
+- [MCP Server Card (SEP-1649)](https://diy-solar-guide.com/.well-known/mcp/server-card.json): Metadaten zum MCP-Endpunkt (`/api/mcp`) mit den Tools `calculate_balkonkraftwerk_yield` und `recommend_balkonkraftwerk_set`.
+- Browser-WebMCP: Registriert `calculate_balkonkraftwerk_yield` und `recommend_balkonkraftwerk_set` über `navigator.modelContext.registerTool()`.
+
+## Über uns, Kontakt & Rechtliches
+
+- [Über PV-Ratgeber](https://diy-solar-guide.com/ueber-uns.html): Redaktionelles Profil, Testmethodik und Unabhängigkeitshinweis.
+- [Kontakt](https://diy-solar-guide.com/kontakt.html): Direkter Kontakt zu Christian Müller (`mailto:info@diy-solar-guide.com`).
+- [Impressum](https://diy-solar-guide.com/impressum.html): Pflichtangaben gemäß § 5 DDG und § 18 Abs. 2 MStV.
+- [Datenschutzerklärung](https://diy-solar-guide.com/datenschutz.html): Datenschutzhinweise gemäß Art. 13 DSGVO.
+- [Nutzungsbedingungen & Affiliate-Transparenz](https://diy-solar-guide.com/nutzungsbedingungen.html): Werbekennzeichnung (§ 5a UWG) und technischer Haftungsausschluss.

@@ -1,0 +1,61 @@
+{
+  "$schema": "https://modelcontextprotocol.io/schemas/server-card/sep-1649.json",
+  "specVersion": "SEP-1649",
+  "name": "pv-ratgeber-solar-mcp",
+  "version": "1.0.0",
+  "title": "PV-Ratgeber Balkonkraftwerk MCP Server",
+  "description": "Berechnet Solarerträge, Eigenverbrauch und Amortisationszeiten für Balkonkraftwerke nach PVGIS-Methodik und empfiehlt passende Komplettsets.",
+  "url": "https://diy-solar-guide.com/api/mcp",
+  "endpoint": "https://diy-solar-guide.com/api/mcp",
+  "transport": {
+    "type": "streamable-http",
+    "url": "https://diy-solar-guide.com/api/mcp"
+  },
+  "documentationUrl": "https://diy-solar-guide.com/llms.txt",
+  "provider": {
+    "name": "PV-Ratgeber (Christian Müller)",
+    "url": "https://diy-solar-guide.com",
+    "email": "info@diy-solar-guide.com"
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "resources": {
+      "subscribe": false,
+      "listChanged": false
+    }
+  },
+  "tools": [
+    {
+      "name": "calculate_balkonkraftwerk_yield",
+      "description": "Berechnet Jahresertrag (kWh), Eigenverbrauch, prozentuale Verbrauchsdeckung, jährliche Stromkostenersparnis (EUR) und Amortisationszeit eines Balkonkraftwerks (800 W Wechselrichter, 485–2000 Wp Modulleistung, optional 5/10 kWh Speicher).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "moduleWp": { "type": "number", "description": "Gesamtleistung der Solarmodule in Wp (z. B. 485, 970, 1455, 1940, 2000)" },
+          "orientation": { "type": "string", "enum": ["sued", "so_sw", "ost_west", "fassade"] },
+          "tilt": { "type": "number", "enum": [15, 20, 30, 45, 90] },
+          "shading": { "type": "string", "enum": ["keine", "leicht", "mittel"] },
+          "batteryKwh": { "type": "number", "enum": [0, 5, 10] },
+          "annualConsumptionKwh": { "type": "number", "description": "Jährlicher Haushaltsstromverbrauch in kWh" },
+          "electricityPrice": { "type": "number", "description": "Strompreis in EUR pro kWh, z. B. 0.34" }
+        },
+        "required": ["moduleWp"]
+      }
+    },
+    {
+      "name": "recommend_balkonkraftwerk_set",
+      "description": "Empfiehlt basierend auf Montageort, Wohnsituation und Priorität ein passendes Balkonkraftwerk-Komplettset.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "location": { "type": "string", "enum": ["balkon", "flachdach", "garten", "fassade"] },
+          "housing": { "type": "string", "enum": ["miete", "eigentum"] },
+          "priority": { "type": "string", "enum": ["leichtgewicht", "maximalertrag", "budget"] }
+        },
+        "required": ["location", "housing", "priority"]
+      }
+    }
+  ]
+}

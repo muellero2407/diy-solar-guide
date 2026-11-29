@@ -194,7 +194,15 @@ export function SectionToolsAndBuying() {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Controls */}
-            <div className="lg:col-span-5 bg-[#F8F9FA] border border-slate-200 rounded-xl p-6 space-y-5">
+            <form
+              onSubmit={(e) => e.preventDefault()}
+              {...({
+                toolname: 'calculate_balkonkraftwerk_yield',
+                tooldescription:
+                  'Berechnet Jahresertrag, Eigenverbrauch, Verbrauchsdeckung, Ersparnis und Amortisation eines Balkonkraftwerks (800 W Wechselrichter, 485–2000 Wp, optional 5/10 kWh Speicher).',
+              } as Record<string, string>)}
+              className="lg:col-span-5 bg-[#F8F9FA] border border-slate-200 rounded-xl p-6 space-y-5"
+            >
               <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
                 <Calculator className="w-4 h-4 text-amber-700" aria-hidden="true" />
                 <span>Anlagen-Parameter einstellen</span>
@@ -400,7 +408,7 @@ export function SectionToolsAndBuying() {
                   />
                 </label>
               </div>
-            </div>
+            </form>
 
             {/* Results & Monthly PVGIS Chart */}
             <div className="lg:col-span-7 bg-[#F8F9FA] border border-slate-200 rounded-xl p-6 sm:p-8 space-y-6">

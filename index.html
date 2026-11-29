@@ -8,8 +8,12 @@
       name="description"
       content="Balkonkraftwerk selber bauen leicht gemacht: Technik-Grundlagen, 800-Watt-Regeln, MaStR-Anmeldung, Montage-Masterclass, Ertragsrechner und Kaufberatung."
     />
+    <link rel="canonical" href="https://diy-solar-guide.com/" />
+    <link rel="alternate" type="text/markdown" href="https://diy-solar-guide.com/index.md" title="Markdown-Version" />
+    <link rel="alternate" type="text/plain" href="https://diy-solar-guide.com/llms.txt" title="LLMs.txt Übersicht" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="PV-Ratgeber" />
+    <meta property="og:url" content="https://diy-solar-guide.com/" />
     <meta property="og:title" content="PV-Ratgeber – Balkonkraftwerk selber bauen &amp; anmelden" />
     <meta
       property="og:description"
@@ -31,6 +35,86 @@
       {
         "@context": "https://schema.org",
         "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://diy-solar-guide.com/#organization",
+            "name": "PV-Ratgeber (Christian Müller)",
+            "url": "https://diy-solar-guide.com/",
+            "email": "info@diy-solar-guide.com",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "Hoher Markstein 8",
+              "postalCode": "97631",
+              "addressLocality": "Bad Königshofen",
+              "addressCountry": "DE"
+            },
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "contactType": "customer support",
+              "email": "info@diy-solar-guide.com",
+              "availableLanguage": ["de"]
+            },
+            "sameAs": [
+              "https://diy-solar-guide.com/ueber-uns.html",
+              "https://github.com/diy-solar-guide",
+              "https://www.linkedin.com/company/diy-solar-guide"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://diy-solar-guide.com/#website",
+            "url": "https://diy-solar-guide.com/",
+            "name": "PV-Ratgeber",
+            "inLanguage": "de",
+            "publisher": {
+              "@id": "https://diy-solar-guide.com/#organization"
+            }
+          },
+          {
+            "@type": "TechArticle",
+            "headline": "Balkonkraftwerk selber bauen: Sicher planen, montieren und anmelden",
+            "description": "Vollständiges Praxis-Handbuch zu 800W-Balkonkraftwerken, Marktstammdatenregister, Mietrecht (§ 554 BGB), Montage-Masterclass und Ertragsberechnung.",
+            "inLanguage": "de",
+            "mainEntityOfPage": "https://diy-solar-guide.com/",
+            "author": {
+              "@type": "Person",
+              "name": "Christian Müller"
+            },
+            "publisher": {
+              "@id": "https://diy-solar-guide.com/#organization"
+            }
+          },
+          {
+            "@type": "WebApplication",
+            "name": "PV-Ratgeber Ertrags-Check & Set-Berater",
+            "url": "https://diy-solar-guide.com/#kaufberatung",
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": "All",
+            "inLanguage": "de",
+            "description": "Interaktiver PVGIS-Ertragsrechner (485–2000 Wp, 5/10 kWh Batterieoption, Verbrauchsdeckung) und Set-Berater für Balkonkraftwerke.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "EUR"
+            }
+          },
+          {
+            "@type": "Product",
+            "name": "Balkonkraftwerk Bifazial-Komplettset 800W (970 Wp)",
+            "description": "Steckerfertige Solaranlage mit zwei bifazialen Glas-Glas-Modulen, 800-Watt-Mikrowechselrichter und Balkonhalterung.",
+            "category": "Solaranlagen & Photovoltaik",
+            "brand": {
+              "@type": "Brand",
+              "name": "Solarhandel24"
+            },
+            "offers": {
+              "@type": "Offer",
+              "priceCurrency": "EUR",
+              "price": "349",
+              "availability": "https://schema.org/InStock",
+              "url": "https://www.solarhandel24.de/collections/balkonkraftwerk"
+            }
+          },
           {
             "@type": "HowTo",
             "name": "Balkonkraftwerk selber bauen, montieren und anmelden",
@@ -85,7 +169,50 @@
     </script>
   </head>
   <body class="bg-[#F8F9FA] text-[#0F172A] antialiased selection:bg-amber-200 selection:text-slate-900">
-    <div id="root"></div>
+    <div id="root">
+      <header>
+        <a href="/">PV-Ratgeber</a>
+        <nav aria-label="Hauptnavigation">
+          <a href="#grundlagen">Grundlagen</a>
+          <a href="#anmeldung">Anmeldung</a>
+          <a href="#montage">Montage</a>
+          <a href="#kaufberatung">Kaufberatung</a>
+        </nav>
+      </header>
+      <main>
+        <section>
+          <h1>Balkonkraftwerk selber bauen: Sicher planen, montieren und anmelden.</h1>
+          <p>Unabhängige Wissensplattform für Mieter, Heimwerker und Hausbesitzer: 800-Watt-Regeln nach Solarpaket I, Marktstammdatenregister-Anmeldung, Mietrecht (§ 554 BGB), Montage-Masterclass, PVGIS-Ertragsrechner und Kaufberatung.</p>
+        </section>
+        <section id="grundlagen">
+          <h2>01. Grundlagen &amp; Technik</h2>
+          <p>Alles über den photovoltaischen Effekt, Monokristallin vs. Bifazial, die 800-Watt-Grenze bis 2.000 Wp Modulleistung und die interaktive Standort-Checkliste.</p>
+        </section>
+        <section id="anmeldung">
+          <h2>02. Rechtlicher Rahmen &amp; Anmeldung</h2>
+          <p>Der 3-Schritte-Fahrplan fürs Marktstammdatenregister, Argumente für Vermieter (§ 554 BGB / § 20 WEG) mit Musterschreiben und regionale Förderprogramme.</p>
+        </section>
+        <section id="montage">
+          <h2>03. Die Montage-Masterclass</h2>
+          <p>Schritt-für-Schritt-Handbuch für Balkongeländer, Flachdach-Ballastierung, Fassade, Schuko vs. Wieland sowie Sicherheitshinweise.</p>
+        </section>
+        <section id="kaufberatung">
+          <h2>04. Ertrags-Check &amp; Kaufberatung</h2>
+          <p>PVGIS-Ertragsrechner mit 485-W-Schritten bis 2.000 Wp, 5/10-kWh-Speicheroption, Stromverbrauchs-Eingabe und Set-Berater für Solarhandel24.</p>
+        </section>
+      </main>
+      <footer>
+        <p>Christian Müller · Hoher Markstein 8, 97631 Bad Königshofen · <a href="mailto:info@diy-solar-guide.com">info@diy-solar-guide.com</a></p>
+        <nav aria-label="Rechtliches">
+          <a href="/ueber-uns.html">Über uns</a>
+          <a href="/kontakt.html">Kontakt</a>
+          <a href="/impressum.html">Impressum</a>
+          <a href="/datenschutz.html">Datenschutz</a>
+          <a href="/nutzungsbedingungen.html">Nutzungsbedingungen</a>
+          <a href="/llms.txt">llms.txt</a>
+        </nav>
+      </footer>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
