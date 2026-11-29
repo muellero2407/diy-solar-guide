@@ -22,8 +22,13 @@ export default defineConfig(() => {
           const distDir = path.resolve(__dirname, 'dist');
           const srcAssets = path.resolve(__dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
+          const publicHtmlDir = path.resolve(__dirname, 'public_html');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+          if (fs.existsSync(distDir)) {
+            fs.rmSync(publicHtmlDir, {recursive: true, force: true});
+            fs.cpSync(distDir, publicHtmlDir, {recursive: true, force: true});
           }
         },
       },
