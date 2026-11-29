@@ -1,0 +1,6 @@
+{
+  "name": "PV-Ratgeber",
+  "description": "Unabhängige Wissensplattform für Balkonkraftwerke: Grundlagen, MaStR-Anmeldung, Montage-Masterclass, Ertragsrechner und Kaufberatung.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
