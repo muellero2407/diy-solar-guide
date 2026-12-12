@@ -50,6 +50,11 @@ export function Footer() {
                   04. Ertragsrechner &amp; Kaufberatung
                 </a>
               </li>
+              <li>
+                <a href="#anfrage" className="hover:text-slate-900 transition-colors">
+                  05. Dach-PV Fachbetrieb anfragen
+                </a>
+              </li>
             </ul>
           </div>
 

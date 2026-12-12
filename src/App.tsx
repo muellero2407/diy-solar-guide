@@ -9,6 +9,7 @@ import { SectionFoundations } from './components/SectionFoundations';
 import { SectionLegal } from './components/SectionLegal';
 import { SectionMontage } from './components/SectionMontage';
 import { SectionToolsAndBuying } from './components/SectionToolsAndBuying';
+import { SectionInquiryForm } from './components/SectionInquiryForm';
 import { Footer } from './components/Footer';
 
 export default function App() {
@@ -21,6 +22,7 @@ export default function App() {
         <SectionLegal />
         <SectionMontage />
         <SectionToolsAndBuying />
+        <SectionInquiryForm />
       </main>
       <Footer />
     </div>

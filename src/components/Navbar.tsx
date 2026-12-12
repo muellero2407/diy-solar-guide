@@ -10,6 +10,7 @@ export function Navbar() {
     { href: '#anmeldung', label: 'Anmeldung' },
     { href: '#montage', label: 'Montage' },
     { href: '#kaufberatung', label: 'Kaufberatung' },
+    { href: '#anfrage', label: 'Anfrage' },
   ];
 
   return (
