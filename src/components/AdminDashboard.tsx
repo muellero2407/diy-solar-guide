@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  getRedirectResult,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   type User,
 } from 'firebase/auth';
@@ -9,7 +11,6 @@ import {
   collection,
   deleteDoc,
   doc,
-  getDoc,
   getDocs,
   limit,
   orderBy,
@@ -27,7 +28,6 @@ import {
   Trash2,
 } from 'lucide-react';
 import {
-  ADMIN_EMAIL,
   auth,
   db,
   googleProvider,
@@ -87,12 +87,99 @@ function formatDayKey(ms: number): string {
   }).format(new Date(ms));
 }
 
+function isEmbeddedInIframe(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+
+function getAdminStandaloneUrl(): string {
+  if (typeof window === 'undefined') return '?admin=1';
+  const url = new URL(window.location.href);
+  url.searchParams.set('admin', '1');
+  url.hash = '';
+  return url.toString();
+}
+
+function isPermissionDeniedError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const code = 'code' in error ? String((error as { code?: unknown }).code || '') : '';
+  const msg = 'message' in error ? String((error as { message?: unknown }).message || '') : '';
+  return (
+    code.includes('permission-denied') ||
+    msg.toLowerCase().includes('missing or insufficient permissions')
+  );
+}
+
+function mapAuthErrorMessage(err: unknown): { message: string; offerRedirect: boolean } {
+  const code =
+    err && typeof err === 'object' && 'code' in err
+      ? String((err as { code?: unknown }).code || '')
+      : '';
+  const rawMsg = err instanceof Error ? err.message : '';
+  const hostname = typeof window !== 'undefined' ? window.location.hostname : '';
+
+  if (code === 'auth/unauthorized-domain' || rawMsg.includes('unauthorized-domain')) {
+    return {
+      message: `Diese Domain (${hostname}) ist in Firebase Authentication noch nicht freigegeben. Bitte fügen Sie "${hostname}" in der Firebase Console unter Authentication → Einstellungen → Autorisierte Domains hinzu.`,
+      offerRedirect: false,
+    };
+  }
+  if (
+    code === 'auth/popup-blocked' ||
+    code === 'auth/operation-not-supported-in-this-environment' ||
+    code === 'auth/web-storage-unsupported'
+  ) {
+    return {
+      message:
+        'Das Anmeldefenster wurde vom Browser oder der eingebetteten Ansicht blockiert. Bitte öffnen Sie den Admin-Bereich in einem neuen Browser-Tab oder nutzen Sie die Anmeldung per Weiterleitung.',
+      offerRedirect: true,
+    };
+  }
+  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+    return {
+      message:
+        'Die Google-Anmeldung wurde abgebrochen oder das Popup konnte nicht kommunizieren. Falls das Problem in dieser Ansicht auftritt, öffnen Sie den Admin-Bereich bitte in einem neuen Browser-Tab.',
+      offerRedirect: true,
+    };
+  }
+  if (code === 'auth/operation-not-allowed') {
+    return {
+      message:
+        'Der Google-Anmeldeanbieter ist in Firebase Authentication noch nicht aktiviert.',
+      offerRedirect: false,
+    };
+  }
+  if (code === 'auth/network-request-failed') {
+    return {
+      message:
+        'Netzwerkfehler bei der Anmeldung. Bitte prüfen Sie Ihre Internetverbindung oder deaktivieren Sie ggf. strenge Tracker-Blocker.',
+      offerRedirect: false,
+    };
+  }
+  if (code === 'auth/too-many-requests') {
+    return {
+      message: 'Zu viele Anmeldeversuche. Bitte warten Sie einen Moment und versuchen Sie es erneut.',
+      offerRedirect: false,
+    };
+  }
+
+  return {
+    message: rawMsg || 'Anmeldung fehlgeschlagen. Bitte versuchen Sie es erneut.',
+    offerRedirect: true,
+  };
+}
+
 export function AdminDashboard({ onBackToSite }: { onBackToSite: () => void }) {
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
-  const [isAuthorizedAdmin, setIsAuthorizedAdmin] = useState(false);
+  const [isAuthorizedAdmin, setIsAuthorizedAdmin] = useState<boolean | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [showFallbackOptions, setShowFallbackOptions] = useState(false);
 
   const [events, setEvents] = useState<AnalyticsRecord[]>([]);
   const [loadingEvents, setLoadingEvents] = useState(false);
@@ -103,38 +190,33 @@ export function AdminDashboard({ onBackToSite }: { onBackToSite: () => void }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
+  const inIframe = useMemo(() => isEmbeddedInIframe(), []);
+  const adminStandaloneUrl = useMemo(() => getAdminStandaloneUrl(), []);
+
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+    void getRedirectResult(auth).catch((err) => {
+      const mapped = mapAuthErrorMessage(err);
+      setAuthError(mapped.message);
+      setShowFallbackOptions(mapped.offerRedirect);
+    });
+
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
+      setAuthError(null);
       if (!currentUser) {
         setIsAuthorizedAdmin(false);
-        setAuthReady(true);
-        return;
+        setEvents([]);
+      } else {
+        setIsAuthorizedAdmin(null);
       }
-
-      const isPrimaryAdmin =
-        currentUser.email === ADMIN_EMAIL && currentUser.emailVerified === true;
-      if (isPrimaryAdmin) {
-        setIsAuthorizedAdmin(true);
-        setAuthReady(true);
-        return;
-      }
-
-      try {
-        const adminDoc = await getDoc(doc(db, 'admins', currentUser.uid));
-        setIsAuthorizedAdmin(adminDoc.exists());
-      } catch {
-        setIsAuthorizedAdmin(false);
-      } finally {
-        setAuthReady(true);
-      }
+      setAuthReady(true);
     });
 
     return unsubscribe;
   }, []);
 
   const fetchAnalytics = useCallback(async () => {
-    if (!authReady || !user || !isAuthorizedAdmin) return;
+    if (!authReady || !user) return;
     setLoadingEvents(true);
     setLoadError(null);
     const path = 'analyticsEvents';
@@ -164,24 +246,31 @@ export function AdminDashboard({ onBackToSite }: { onBackToSite: () => void }) {
           createdAtMs: ts && typeof ts.toMillis === 'function' ? ts.toMillis() : Date.now(),
         };
       });
+      setIsAuthorizedAdmin(true);
       setEvents(mapped);
     } catch (error) {
-      setLoadError('Statistiken konnten nicht geladen werden. Bitte prüfen Sie Ihre Admin-Berechtigung oder Verbindung.');
+      if (isPermissionDeniedError(error)) {
+        setIsAuthorizedAdmin(false);
+        setEvents([]);
+      } else {
+        setIsAuthorizedAdmin(true);
+        setLoadError('Statistiken konnten nicht geladen werden. Bitte prüfen Sie Ihre Verbindung.');
+      }
       try {
         handleFirestoreError(error, OperationType.LIST, path);
       } catch {
-        // Error info logged cleanly while keeping the inline error banner visible
+        // Error info logged cleanly while keeping the inline UI state intact
       }
     } finally {
       setLoadingEvents(false);
     }
-  }, [authReady, user, isAuthorizedAdmin]);
+  }, [authReady, user]);
 
   useEffect(() => {
-    if (authReady && user && isAuthorizedAdmin) {
+    if (authReady && user) {
       void fetchAnalytics();
     }
-  }, [authReady, user, isAuthorizedAdmin, fetchAnalytics]);
+  }, [authReady, user, fetchAnalytics]);
 
   const handleGoogleSignIn = async () => {
     setAuthLoading(true);
@@ -189,9 +278,22 @@ export function AdminDashboard({ onBackToSite }: { onBackToSite: () => void }) {
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Anmeldung fehlgeschlagen';
-      setAuthError(message);
+      const mapped = mapAuthErrorMessage(err);
+      setAuthError(mapped.message);
+      setShowFallbackOptions(mapped.offerRedirect);
     } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleGoogleRedirectSignIn = async () => {
+    setAuthLoading(true);
+    setAuthError(null);
+    try {
+      await signInWithRedirect(auth, googleProvider);
+    } catch (err) {
+      const mapped = mapAuthErrorMessage(err);
+      setAuthError(mapped.message);
       setAuthLoading(false);
     }
   };
@@ -199,6 +301,8 @@ export function AdminDashboard({ onBackToSite }: { onBackToSite: () => void }) {
   const handleSignOut = async () => {
     await signOut(auth);
     setEvents([]);
+    setIsAuthorizedAdmin(false);
+    setAuthError(null);
   };
 
   const handleDeleteEvent = async (eventId: string) => {
@@ -401,9 +505,9 @@ export function AdminDashboard({ onBackToSite }: { onBackToSite: () => void }) {
       </header>
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
-        {!authReady ? (
+        {!authReady || (user && isAuthorizedAdmin === null) ? (
           <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-sm text-slate-600">
-            Anmeldestatus wird geprüft…
+            Anmeldestatus und Berechtigung werden geprüft…
           </div>
         ) : !user ? (
           <div className="max-w-md mx-auto mt-12 bg-white border border-slate-200 rounded-xl p-8 space-y-6">
@@ -415,36 +519,61 @@ export function AdminDashboard({ onBackToSite }: { onBackToSite: () => void }) {
                 Geschützter Admin-Bereich
               </h1>
               <p className="text-sm text-slate-600 leading-relaxed">
-                Melden Sie sich mit Ihrem autorisierten Google-Konto ({ADMIN_EMAIL}) an, um
+                Melden Sie sich mit einem autorisierten Administratorkonto an, um
                 Besucherzahlen, Besuchszeiten sowie Anfrage- und Affiliate-Klicks einzusehen.
               </p>
             </div>
 
             {authError && (
-              <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-800">
+              <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-800 leading-relaxed">
                 {authError}
               </div>
             )}
 
-            <button
-              type="button"
-              onClick={handleGoogleSignIn}
-              disabled={authLoading}
-              className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-slate-900 hover:bg-amber-700 disabled:opacity-60 rounded-lg transition-colors"
-            >
-              {authLoading ? 'Anmeldung läuft…' : 'Mit Google-Konto anmelden'}
-            </button>
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={() => void handleGoogleSignIn()}
+                disabled={authLoading}
+                className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-slate-900 hover:bg-amber-700 disabled:opacity-60 rounded-lg transition-colors"
+              >
+                {authLoading ? 'Anmeldung läuft…' : 'Mit Google-Konto anmelden'}
+              </button>
+
+              {inIframe && (
+                <a
+                  href={adminStandaloneUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-2.5 px-4 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors flex items-center justify-center gap-1.5"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Falls blockiert: Login in neuem Browser-Tab öffnen</span>
+                </a>
+              )}
+
+              {!inIframe && showFallbackOptions && (
+                <button
+                  type="button"
+                  onClick={() => void handleGoogleRedirectSignIn()}
+                  disabled={authLoading}
+                  className="w-full py-2 px-4 text-xs font-medium text-slate-700 border border-slate-200 bg-white hover:bg-slate-50 rounded-lg transition-colors"
+                >
+                  Alternativ per Weiterleitung anmelden
+                </button>
+              )}
+            </div>
           </div>
         ) : !isAuthorizedAdmin ? (
           <div className="max-w-md mx-auto mt-12 bg-white border border-red-200 rounded-xl p-8 space-y-4">
             <h1 className="text-xl font-bold text-slate-900">Zugriff verweigert</h1>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Das angemeldete Konto <strong>{user.email}</strong> besitzt keine Administratorrechte
-              für diese Auswertung. Bitte melden Sie sich mit <strong>{ADMIN_EMAIL}</strong> an.
+              Das aktuell angemeldete Konto besitzt keine Administratorrechte für diese Auswertung.
+              Bitte melden Sie sich mit einem autorisierten Administratorkonto an.
             </p>
             <button
               type="button"
-              onClick={handleSignOut}
+              onClick={() => void handleSignOut()}
               className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors"
             >
               Abmelden und Konto wechseln
