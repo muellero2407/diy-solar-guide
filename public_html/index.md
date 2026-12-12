@@ -65,8 +65,28 @@ Passende Komplettsets bei unserem Partner **Solarhandel24** (`https://www.solarh
 
 ---
 
+## Praxis-Blog & Kundenprojekte (Speziallösungen)
+
+### 1. Metall-Ersatzdachziegel statt Flexen (12,6 kWp · Landkreis Rhön-Grabfeld)
+Bei empfindlichen Ton- oder Flachdachpfannen in Schneelastzone 2/3 ersetzen verzinkte Blechziegel das klassische Ausflexen unter dem Dachhaken. Die Schneelast wird direkt in den Sparren abgeleitet, sodass Ziegelbruch und Wasserschäden über 25–30 Jahre ausgeschlossen bleiben.
+
+### 2. Dynamische Strompreise + 10-kWh-Speicher + Energiemanager (9,7 kWp)
+Mit einem Smart Meter (iMSys), stündlichem EPEX-Spot-Tarif und § 14a EnWG Modul 3 lädt das HEMS den Batteriespeicher im Winter gezielt in günstigen Windstrom-Nachtstunden (ca. 380 € zusätzliche Jahresersparnis nach Wandlungsverlusten).
+
+### 3. Wärmepumpe + PV-Anlage über SG-Ready, Modbus TCP & HEMS koppeln (14,4 kWp)
+Über Modbus TCP, EEBUS oder SG-Ready heben Energiemanager (z. B. SMA Sunny Home Manager, Fronius, Solar Manager, EVCC) den Warmwasser- und Puffersollwert bei PV-Überschuss gezielt auf 52–55 °C an und erreichen so 48 % Eigenstrom-Deckung beim Heizstrom.
+
+---
+
+## 05. Konventionelle Dachanlage vom Fachinstallateur anfragen
+
+Wer statt eines 800-W-Balkonkraftwerks eine komplette Dach-Photovoltaikanlage (z. B. 5–20 kWp mit Speicher, Wallbox oder Wärmepumpe) plant, kann über `#anfrage` unverbindlich über eine Partnerfirma ein Angebot bei einem geprüften Fachinstallateur anfordern.
+
+---
+
 ## Kontakt & Rechtliches
 
 - **Betreiber:** Christian Müller, Hoher Markstein 8, 97631 Bad Königshofen, Deutschland
 - **E-Mail:** info@diy-solar-guide.com
 - **Seiten:** [Über uns](/ueber-uns.html) · [Kontakt](/kontakt.html) · [Impressum](/impressum.html) · [Datenschutz](/datenschutz.html) · [Nutzungsbedingungen](/nutzungsbedingungen.html)
+

@@ -1,6 +1,6 @@
 import { SOLARHANDEL24_BASE_URL } from '../data/guideContent';
 
-export function Footer() {
+export function Footer({ onOpenAdmin }: { onOpenAdmin: () => void }) {
   return (
     <footer className="bg-[#F8F9FA] border-t border-slate-200 py-12 text-slate-600">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
@@ -51,8 +51,13 @@ export function Footer() {
                 </a>
               </li>
               <li>
+                <a href="#praxis-blog" className="hover:text-slate-900 transition-colors">
+                  05. Praxis-Blog &amp; Kundenprojekte
+                </a>
+              </li>
+              <li>
                 <a href="#anfrage" className="hover:text-slate-900 transition-colors">
-                  05. Dach-PV Fachbetrieb anfragen
+                  06. Dach-PV Fachbetrieb anfragen
                 </a>
               </li>
             </ul>
@@ -100,6 +105,15 @@ export function Footer() {
                 >
                   Nutzungsbedingungen
                 </a>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={onOpenAdmin}
+                  className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors text-left"
+                >
+                  Admin-Bereich
+                </button>
               </li>
             </ul>
           </div>

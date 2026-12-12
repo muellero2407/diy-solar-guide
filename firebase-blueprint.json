@@ -1,0 +1,128 @@
+{
+  "entities": {
+    "AnalyticsEvent": {
+      "title": "AnalyticsEvent",
+      "description": "Tracked visitor session arrival, inquiry interaction, or affiliate outbound click on PV-Ratgeber.",
+      "type": "object",
+      "properties": {
+        "eventType": {
+          "type": "string",
+          "enum": ["page_visit", "inquiry_click", "affiliate_click", "external_tool_click"],
+          "description": "Category of tracked user interaction."
+        },
+        "visitorId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Pseudonymous per-browser visitor identifier."
+        },
+        "targetLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Human-readable label of the visited page or clicked CTA/link."
+        },
+        "targetUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Destination URL or anchor of the interaction."
+        },
+        "section": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Page section where the event occurred."
+        },
+        "referrer": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Referring domain or Direkt."
+        },
+        "utmSource": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Optional UTM source parameter."
+        },
+        "utmMedium": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Optional UTM medium parameter."
+        },
+        "utmCampaign": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Optional UTM campaign parameter."
+        },
+        "deviceType": {
+          "type": "string",
+          "enum": ["desktop", "tablet", "mobile"],
+          "description": "Viewport device category."
+        },
+        "pagePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Pathname of the visited page."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-verified creation timestamp (request.time)."
+        }
+      },
+      "required": [
+        "eventType",
+        "visitorId",
+        "targetLabel",
+        "targetUrl",
+        "section",
+        "referrer",
+        "utmSource",
+        "utmMedium",
+        "utmCampaign",
+        "deviceType",
+        "pagePath",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator record for accessing analytics.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "Administrator email address."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Role identifier."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-verified creation timestamp."
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/analyticsEvents/{eventId}": {
+      "schema": {
+        "$ref": "#/entities/AnalyticsEvent"
+      },
+      "description": "Visitor page views, inquiry clicks, and affiliate outbound clicks."
+    },
+    "/admins/{userId}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Administrator allowlist documents."
+    }
+  }
+}

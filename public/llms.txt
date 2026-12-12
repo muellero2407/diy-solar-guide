@@ -4,8 +4,15 @@
 
 ## Kerninhalte
 
-- [Startseite & Gesamtratgeber (HTML)](https://diy-solar-guide.com/): Vollständiges Praxis-Handbuch inklusive interaktivem Ertragsrechner, Standort-Checkliste, Vermieter-Musterschreiben und Set-Berater.
-- [Startseite als Markdown](https://diy-solar-guide.com/index.md): Kompakte Markdown-Fassung aller vier Themenbereiche für KI-Agenten.
+- [Startseite & Gesamtratgeber (HTML)](https://diy-solar-guide.com/): Vollständiges Praxis-Handbuch inklusive interaktivem Ertragsrechner, Standort-Checkliste, Vermieter-Musterschreiben, Set-Berater, Kundenprojekte-Blog und Fachbetrieb-Anfrage.
+- [Startseite als Markdown](https://diy-solar-guide.com/index.md): Kompakte Markdown-Fassung aller Themenbereiche inklusive Kundenprojekten für KI-Agenten.
+
+## Praxis-Blog & Kundenprojekte (Speziallösungen)
+
+- [Metall-Ersatzdachziegel statt Flexen](https://diy-solar-guide.com/#dachziegel-blechziegel-pv-montage): 12,6-kWp-Kundenprojekt mit verzinkten Blechziegeln in Schneelastzone 2 gegen Ziegelbruch und Feuchtigkeit.
+- [Dynamische Strompreise + 10-kWh-Speicher + HEMS](https://diy-solar-guide.com/#dynamische-strompreise-speicher-energiemanager): 9,7 kWp mit iMSys, EPEX-Spot-Ladung und § 14a EnWG Modul 3 (~380 € zusätzliche Winterersparnis).
+- [Wärmepumpe + PV perfekt koppeln](https://diy-solar-guide.com/#waermepumpe-photovoltaik-energiemanager-sg-ready): 14,4 kWp + 8-kW-Wärmepumpe über SG-Ready, Modbus TCP und HEMS-Energiemanager (48 % Eigenstrom-Deckung).
+- [Fachbetrieb für konventionelle Dachanlage anfragen](https://diy-solar-guide.com/#anfrage): Vermittlung über eine Partnerfirma an geprüfte PV-Installateure.
 
 ## Interaktive Tools & Agenten-Schnittstelle
 

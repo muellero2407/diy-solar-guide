@@ -7,9 +7,9 @@ export function Navbar() {
 
   const navLinks = [
     { href: '#grundlagen', label: 'Grundlagen' },
-    { href: '#anmeldung', label: 'Anmeldung' },
     { href: '#montage', label: 'Montage' },
     { href: '#kaufberatung', label: 'Kaufberatung' },
+    { href: '#praxis-blog', label: 'Praxis-Blog' },
     { href: '#anfrage', label: 'Anfrage' },
   ];
 

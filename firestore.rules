@@ -1,0 +1,95 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'mueller@mueller-systems.eu' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidAnalyticsEvent(data) {
+      return data.keys().hasAll([
+        'eventType',
+        'visitorId',
+        'targetLabel',
+        'targetUrl',
+        'section',
+        'referrer',
+        'utmSource',
+        'utmMedium',
+        'utmCampaign',
+        'deviceType',
+        'pagePath',
+        'createdAt'
+      ]) && data.keys().hasOnly([
+        'eventType',
+        'visitorId',
+        'targetLabel',
+        'targetUrl',
+        'section',
+        'referrer',
+        'utmSource',
+        'utmMedium',
+        'utmCampaign',
+        'deviceType',
+        'pagePath',
+        'createdAt'
+      ]) &&
+      data.eventType in ['page_visit', 'inquiry_click', 'affiliate_click', 'external_tool_click'] &&
+      data.visitorId is string && data.visitorId.size() >= 8 && data.visitorId.size() <= 64 && data.visitorId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.targetLabel is string && data.targetLabel.size() >= 1 && data.targetLabel.size() <= 160 &&
+      data.targetUrl is string && data.targetUrl.size() <= 300 &&
+      data.section is string && data.section.size() >= 1 && data.section.size() <= 60 &&
+      data.referrer is string && data.referrer.size() <= 200 &&
+      data.utmSource is string && data.utmSource.size() <= 80 &&
+      data.utmMedium is string && data.utmMedium.size() <= 80 &&
+      data.utmCampaign is string && data.utmCampaign.size() <= 100 &&
+      data.deviceType in ['desktop', 'tablet', 'mobile'] &&
+      data.pagePath is string && data.pagePath.size() >= 1 && data.pagePath.size() <= 120 &&
+      data.createdAt == request.time;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'role', 'createdAt']) &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.role == 'admin' &&
+        data.createdAt == request.time;
+    }
+
+    match /analyticsEvents/{eventId} {
+      allow create: if isValidId(eventId) && isValidAnalyticsEvent(incoming());
+      allow get: if isAdmin() && isValidId(eventId);
+      allow list: if isAdmin();
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(eventId);
+    }
+
+    match /admins/{userId} {
+      allow get: if isAdmin() && isValidId(userId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(userId) && isValidAdminUser(incoming());
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+  }
+}
