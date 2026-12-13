@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wärmepumpe + PV koppeln: SG-Ready, Modbus &amp; HEMS Vergleich</title>
+    <meta
+      name="description"
+      content="Kundenprojekt 14,4 kWp + 8-kW-Wärmepumpe: Vergleich von SG-Ready, Modbus TCP, EEBUS und Energiemanagern für 48 % Eigenstrom-Deckung ohne Verdichter-Takten."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href="https://diy-solar-guide.com/ratgeber/waermepumpe-pv-energiemanager-sg-ready.html" />
+    <link rel="alternate" hreflang="de" href="https://diy-solar-guide.com/ratgeber/waermepumpe-pv-energiemanager-sg-ready.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:site_name" content="PV-Ratgeber" />
+    <meta property="og:url" content="https://diy-solar-guide.com/ratgeber/waermepumpe-pv-energiemanager-sg-ready.html" />
+    <meta property="og:title" content="Wärmepumpe + PV-Anlage perfekt koppeln: SG-Ready, Modbus &amp; Energiemanager" />
+    <meta property="og:description" content="Praxisbericht 14,4 kWp Einfamilienhaus: Wie HEMS den PV-Überschuss gezielt in Warmwasser und Estrich speichert." />
+    <meta property="og:image" content="https://diy-solar-guide.com/src/assets/images/blog_waermepumpe_pv_1797078372612.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Wärmepumpe + PV-Anlage perfekt koppeln: SG-Ready, Modbus &amp; Energiemanager" />
+    <meta name="twitter:description" content="SG-Ready vs. Modbus TCP/EEBUS und welche Energiemanager (Solar Manager, EVCC, SMA, Fronius) sich bewähren." />
+    <meta name="twitter:image" content="https://diy-solar-guide.com/src/assets/images/blog_waermepumpe_pv_1797078372612.jpg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Startseite", "item": "https://diy-solar-guide.com/" },
+              { "@type": "ListItem", "position": 2, "name": "Praxis-Blog", "item": "https://diy-solar-guide.com/#praxis-blog" },
+              { "@type": "ListItem", "position": 3, "name": "Wärmepumpe & PV-Energiemanager", "item": "https://diy-solar-guide.com/ratgeber/waermepumpe-pv-energiemanager-sg-ready.html" }
+            ]
+          },
+          {
+            "@type": "BlogPosting",
+            "headline": "Wärmepumpe + PV-Anlage perfekt koppeln: SG-Ready, Modbus & diverse Energiemanager im Vergleich",
+            "datePublished": "2026-12-03",
+            "dateModified": "2026-12-13",
+            "inLanguage": "de",
+            "image": "https://diy-solar-guide.com/src/assets/images/blog_waermepumpe_pv_1797078372612.jpg",
+            "author": { "@type": "Person", "name": "Christian Müller" },
+            "publisher": { "@type": "Organization", "name": "PV-Ratgeber", "url": "https://diy-solar-guide.com/" },
+            "keywords": "Wärmepumpe PV Überschuss, SG-Ready, Modbus TCP, HEMS Energiemanager Vergleich"
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Reicht ein Balkonkraftwerk für eine Wärmepumpe?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Ein 800-W-Balkonkraftwerk deckt die Umwälzpumpen und einen kleinen Teil der Grundlast. Für spürbare Heizstrom-Deckung (3.000–5.000 kWh/Jahr) empfiehlt sich eine Dach-PV ab 8 bis 15 kWp." }
+              },
+              {
+                "@type": "Question",
+                "name": "Was ist besser: SG-Ready oder Modbus TCP / EEBUS?",
+                "acceptedAnswer": { "@type": "Answer", "text": "SG-Ready schaltet per Relais feste Sollwert-Stufen (z. B. +5 K Warmwasser), während Modbus TCP oder EEBUS die Verdichterleistung stufenlos an den echten PV-Überschuss anpassen." }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+    <style>
+      body { font-family: system-ui, -apple-system, sans-serif; background: #f8f9fa; color: #0f172a; margin: 0; line-height: 1.65; }
+      header, main, footer { max-width: 860px; margin: 0 auto; padding: 20px; }
+      header { border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+      h1 { font-size: clamp(1.75rem, 3vw, 2.35rem); line-height: 1.15; margin: 12px 0; }
+      h2 { font-size: 1.3rem; margin-top: 26px; }
+      a { color: #b45309; }
+      .nav a { margin-right: 14px; text-decoration: none; color: #334155; font-weight: 500; font-size: 0.9rem; }
+      .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-top: 20px; }
+      .cta { display: inline-block; background: #0f172a; color: #fff; text-decoration: none; font-weight: 600; padding: 11px 18px; border-radius: 8px; margin-top: 12px; }
+      .crumb { font-size: 0.85rem; color: #64748b; }
+      img { width: 100%; height: auto; border-radius: 10px; border: 1px solid #e2e8f0; margin-top: 12px; }
+      dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-top: 16px; }
+      dt { font-size: 0.8rem; color: #64748b; }
+      dd { margin: 2px 0 0; font-weight: 700; font-size: 0.95rem; }
+      footer { border-top: 1px solid #e2e8f0; font-size: 0.85rem; color: #475569; margin-top: 36px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong><a href="/" style="text-decoration:none;color:#0f172a;">PV-Ratgeber</a></strong>
+      <nav class="nav" aria-label="Navigation">
+        <a href="/">Startseite</a>
+        <a href="/#praxis-blog">Alle Kundenprojekte</a>
+        <a href="/ratgeber/metalldachziegel-blechziegel-pv-montage.html">Blechziegel</a>
+        <a href="/ratgeber/dynamische-strompreise-speicher-energiemanager.html">Dynamische Tarife</a>
+        <a href="/#anfrage">Fachbetrieb anfragen</a>
+      </nav>
+    </header>
+    <main>
+      <div class="crumb"><a href="/">Startseite</a> &rsaquo; <a href="/#praxis-blog">Kundenprojekte</a> &rsaquo; Wärmepumpe &amp; Energiemanager</div>
+      <h1>Wärmepumpe + PV-Anlage perfekt koppeln: SG-Ready, Modbus &amp; diverse Energiemanager im Vergleich</h1>
+      <p><strong>Kurzantwort:</strong> Die optimale Integration einer Wärmepumpe mit Photovoltaik gelingt über einen Energiemanager per Modbus TCP/EEBUS (stufenlose Leistungsanpassung) oder SG-Ready-Schaltkontakt (Sollwert-Anhebung für Warmwasser auf 55 °C bei PV-Überschuss). Dadurch steigt der PV-Eigenverbrauch im Schnitt um 20 bis 35 Prozent.</p>
+
+      <dl>
+        <div><dt>PV-Anlage</dt><dd>14,4 kWp Süd/West</dd></div>
+        <div><dt>Wärmepumpe</dt><dd>8 kW Luft-Wasser (SG-Ready + Modbus)</dd></div>
+        <div><dt>Energiemanager</dt><dd>HEMS mit Überschuss-Prognose</dd></div>
+        <div><dt>Solaranteil Heizstrom</dt><dd>48 % Eigenstrom-Deckung</dd></div>
+      </dl>
+
+      <img src="/src/assets/images/blog_waermepumpe_pv_1797078372612.jpg" alt="Modernes Einfamilienhaus mit schwarzer Photovoltaik-Dachanlage und Luft-Wasser-Wärmepumpe an der Hauswand" />
+
+      <div class="card">
+        <h2>SG-Ready vs. Modbus/EEBUS: Welche Ansteuerung ist besser?</h2>
+        <p>Fast jede moderne Wärmepumpe besitzt einen zweipoligen SG-Ready-Eingang („Smart Grid Ready“). Schließt das Relais des Wechselrichters oder Energiemanagers diesen Kontakt, wechselt die Wärmepumpe in den Zustand „empfohlener Einschaltbetrieb“ und hebt den Warmwasser- oder Heizungssollwert um z. B. 5 K an.</p>
+        <p>Noch präziser arbeiten Energiemanager (z. B. SMA Sunny Home Manager, Fronius Wattpilot/Ohmpilot, Solar Manager, Heartbeat oder Open-Source-Systeme wie EVCC / Home Assistant) über Modbus TCP oder EEBUS: Hier moduliert die Wärmepumpe ihre Verdichterdrehzahl exakt entlang der verfügbaren PV-Leistung.</p>
+        <ul>
+          <li>Thermische Batterie nutzen: Warmwasserspeicher mittags auf 52–55 °C laden statt nachts mit Netzstrom</li>
+          <li>Mindestlaufzeit beachten: Hysterese von 20–30 Minuten im Energiemanager verhindert schädliches Takten bei Wolkenzug</li>
+          <li>Kombination mit § 14a EnWG: Steuerbox-Schnittstelle vom Fachbetrieb direkt sauber vorsehen lassen</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Welche Energiemanager in der Praxis überzeugen</h2>
+        <p>Je nach Hersteller-Ökosystem eignen sich geschlossene Komplettlösungen (ideal, wenn Wechselrichter, Speicher und Wallbox von einer Marke stammen) oder herstellerübergreifende Energiemanager wie der Schweizer Solar Manager, Clever-PV, GridX oder lokale Hutschienen-Gateways, die auch Bestands-Wärmepumpen per Shelly-Schaltaktor anbinden.</p>
+        <a class="cta" href="/#anfrage">PV + Wärmepumpen-Kopplung mit Fachinstallateur umsetzen</a>
+      </div>
+    </main>
+    <footer>
+      <a href="/">Zurück zur Startseite</a> · <a href="/ueber-uns.html">Über uns</a> · <a href="/kontakt.html">Kontakt</a> · <a href="/impressum.html">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a>
+    </footer>
+  </body>
+</html>

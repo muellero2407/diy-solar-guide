@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dynamische Strompreise + 10-kWh-Speicher + HEMS im Winter</title>
+    <meta
+      name="description"
+      content="Kundenprojekt 9,7 kWp mit 10-kWh-Speicher &amp; HEMS: Stündliche EPEX-Spot-Preise und § 14a EnWG Modul 3 sparen rund 380 € Winterstromkosten zusätzlich."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href="https://diy-solar-guide.com/ratgeber/dynamische-strompreise-speicher-energiemanager.html" />
+    <link rel="alternate" hreflang="de" href="https://diy-solar-guide.com/ratgeber/dynamische-strompreise-speicher-energiemanager.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:site_name" content="PV-Ratgeber" />
+    <meta property="og:url" content="https://diy-solar-guide.com/ratgeber/dynamische-strompreise-speicher-energiemanager.html" />
+    <meta property="og:title" content="Dynamische Strompreise + 10-kWh-Speicher: So senkt ein Energiemanager die Winterkosten" />
+    <meta property="og:description" content="Praxisbericht mit Smart Meter, EPEX-Spot-Tarif, 10-kWh-LFP-Speicher und § 14a EnWG Netzentgelt-Reduktion." />
+    <meta property="og:image" content="https://diy-solar-guide.com/src/assets/images/blog_energiemanager_strompreis_1797078371852.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Dynamische Strompreise + 10-kWh-Speicher: So senkt ein Energiemanager die Winterkosten" />
+    <meta name="twitter:description" content="Wie ein HEMS-Energiemanager bei dynamischen Stromtarifen im Winter 380 € pro Jahr zusätzlich spart." />
+    <meta name="twitter:image" content="https://diy-solar-guide.com/src/assets/images/blog_energiemanager_strompreis_1797078371852.jpg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Startseite", "item": "https://diy-solar-guide.com/" },
+              { "@type": "ListItem", "position": 2, "name": "Praxis-Blog", "item": "https://diy-solar-guide.com/#praxis-blog" },
+              { "@type": "ListItem", "position": 3, "name": "Dynamische Stromtarife & HEMS", "item": "https://diy-solar-guide.com/ratgeber/dynamische-strompreise-speicher-energiemanager.html" }
+            ]
+          },
+          {
+            "@type": "BlogPosting",
+            "headline": "Dynamische Strompreise + 10-kWh-Speicher: So senkt ein Energiemanager die Winterkosten",
+            "datePublished": "2026-11-24",
+            "dateModified": "2026-12-13",
+            "inLanguage": "de",
+            "image": "https://diy-solar-guide.com/src/assets/images/blog_energiemanager_strompreis_1797078371852.jpg",
+            "author": { "@type": "Person", "name": "Christian Müller" },
+            "publisher": { "@type": "Organization", "name": "PV-Ratgeber", "url": "https://diy-solar-guide.com/" },
+            "keywords": "dynamischer Stromtarif Speicher, HEMS Energiemanager, § 14a EnWG Modul 3, EPEX Spot PV"
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Funktioniert dynamisches Laden auch ohne eigene Wallbox?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Ja. Jeder Hybrid-Wechselrichter mit aktivierbarer Netzladungs-Steuerung über ein HEMS, Home Assistant oder EVCC kann den Hausspeicher gezielt zu günstigen Stunden laden." }
+              },
+              {
+                "@type": "Question",
+                "name": "Braucht man für § 14a EnWG Modul 3 ein Smart Meter (iMSys)?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Ja, für stundengenaue Abrechnung und die zeitvariablen Netzentgelte nach § 14a EnWG Modul 3 ist ein intelligentes Messsystem (iMSys) erforderlich." }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+    <style>
+      body { font-family: system-ui, -apple-system, sans-serif; background: #f8f9fa; color: #0f172a; margin: 0; line-height: 1.65; }
+      header, main, footer { max-width: 860px; margin: 0 auto; padding: 20px; }
+      header { border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+      h1 { font-size: clamp(1.75rem, 3vw, 2.35rem); line-height: 1.15; margin: 12px 0; }
+      h2 { font-size: 1.3rem; margin-top: 26px; }
+      a { color: #b45309; }
+      .nav a { margin-right: 14px; text-decoration: none; color: #334155; font-weight: 500; font-size: 0.9rem; }
+      .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-top: 20px; }
+      .cta { display: inline-block; background: #0f172a; color: #fff; text-decoration: none; font-weight: 600; padding: 11px 18px; border-radius: 8px; margin-top: 12px; }
+      .crumb { font-size: 0.85rem; color: #64748b; }
+      img { width: 100%; height: auto; border-radius: 10px; border: 1px solid #e2e8f0; margin-top: 12px; }
+      dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-top: 16px; }
+      dt { font-size: 0.8rem; color: #64748b; }
+      dd { margin: 2px 0 0; font-weight: 700; font-size: 0.95rem; }
+      footer { border-top: 1px solid #e2e8f0; font-size: 0.85rem; color: #475569; margin-top: 36px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong><a href="/" style="text-decoration:none;color:#0f172a;">PV-Ratgeber</a></strong>
+      <nav class="nav" aria-label="Navigation">
+        <a href="/">Startseite</a>
+        <a href="/#praxis-blog">Alle Kundenprojekte</a>
+        <a href="/ratgeber/metalldachziegel-blechziegel-pv-montage.html">Blechziegel</a>
+        <a href="/ratgeber/waermepumpe-pv-energiemanager-sg-ready.html">Wärmepumpe &amp; HEMS</a>
+        <a href="/#anfrage">Fachbetrieb anfragen</a>
+      </nav>
+    </header>
+    <main>
+      <div class="crumb"><a href="/">Startseite</a> &rsaquo; <a href="/#praxis-blog">Kundenprojekte</a> &rsaquo; Dynamische Stromtarife</div>
+      <h1>Dynamische Strompreise + 10-kWh-Speicher: So senkt ein Energiemanager die Winterkosten</h1>
+      <p><strong>Kurzantwort:</strong> Ein Energiemanager (HEMS) kombiniert stündliche Börsenstrompreise (z. B. Tibber oder Rabot) mit PV-Prognosen und § 14a EnWG. Im Winter lädt der Batteriespeicher automatisch zu Niedrigpreisstunden (oft 14–19 ct/kWh inkl. Netzentgeltreduktion) und deckt Abendspitzen von über 40 ct/kWh komplett ab.</p>
+
+      <dl>
+        <div><dt>PV &amp; Speicher</dt><dd>9,7 kWp + 10 kWh LFP</dd></div>
+        <div><dt>Zähler &amp; Tarif</dt><dd>iMSys + stündlicher EPEX-Tarif</dd></div>
+        <div><dt>Winter-Ladeersparnis</dt><dd>ca. 380 € / Jahr zusätzlich</dd></div>
+        <div><dt>§ 14a EnWG Bonus</dt><dd>Modul 1 + Modul 3 zeitvariabel</dd></div>
+      </dl>
+
+      <img src="/src/assets/images/blog_energiemanager_strompreis_1797078371852.jpg" alt="Technikwand mit Hybrid-Wechselrichter, Batteriespeicher und intelligentem HEMS Energiemanager" />
+
+      <div class="card">
+        <h2>Warum ein Speicher im Winter oft leer steht – und wie dynamische Tarife das ändern</h2>
+        <p>Zwischen November und Februar erzeugt selbst eine 10-kWp-Solaranlage an vielen Tagen nur genug Strom für die direkte Grundlast. Ein klassischer Heimspeicher steht wochenlang ungenutzt bei 10 % Reserve.</p>
+        <p>Mit einem intelligenten Messsystem (iMSys / Smart Meter) und einem dynamischen Stromtarif überwacht das Home Energy Management System (HEMS) täglich um 13:00 Uhr die Day-Ahead-Börsenpreise für den Folgetag. Liegen die Nachtpreise durch viel Windstrom beispielsweise 12 Cent/kWh unter dem teuren Morgen- oder Abend-Peak, lädt der Wechselrichter den Speicher gezielt in den billigsten 2–3 Stunden auf.</p>
+        <ul>
+          <li>Wetterbasierte Sperre: Erwartet die Solarprognose am Folgetag Sonne, bleibt Platz im Akku für kostenlosen PV-Strom</li>
+          <li>§ 14a EnWG Modul 3: Zeitvariable Netzentgelte senken den Nacht-Strompreis zusätzlich um bis zu 8–11 ct/kWh</li>
+          <li>Steuerung über offene Protokolle (Modbus TCP, OCPP, SunSpec) oder herstellereigene HEMS-Boxen</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Wirtschaftlichkeitsrechnung nach Speicherverlusten</h2>
+        <p>Wichtig bei der Kalkulation ist der Gesamtwirkungsgrad (AC-zu-DC-zu-AC-Wandlung sowie Zellenalterung), der bei modernen LFP-Hybridsystemen bei rund 85–88 % liegt. Eine Speicherladung aus dem Netz lohnt sich daher immer dann, wenn der Preisabstand zwischen Tiefst- und Spitzenstunde mindestens 8 bis 10 Cent/kWh beträgt.</p>
+        <a class="cta" href="/#anfrage">Hybrid-Anlage mit HEMS &amp; Speicher vom Fachbetrieb planen lassen</a>
+      </div>
+    </main>
+    <footer>
+      <a href="/">Zurück zur Startseite</a> · <a href="/ueber-uns.html">Über uns</a> · <a href="/kontakt.html">Kontakt</a> · <a href="/impressum.html">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a>
+    </footer>
+  </body>
+</html>

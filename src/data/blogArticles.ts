@@ -7,6 +7,7 @@ export type BlogCategory =
 export interface BlogProjectArticle {
   id: string;
   slug: string;
+  articleUrl: string;
   category: Exclude<BlogCategory, 'alle'>;
   categoryLabel: string;
   readTime: string;
@@ -40,6 +41,7 @@ export const BLOG_ARTICLES: BlogProjectArticle[] = [
   {
     id: 'metalldachziegel-schneelast-projekt',
     slug: 'dachziegel-blechziegel-pv-montage',
+    articleUrl: '/ratgeber/metalldachziegel-blechziegel-pv-montage.html',
     category: 'dach-statik',
     categoryLabel: 'Dach & Statik',
     readTime: '6 Min. Lesezeit',
@@ -100,6 +102,7 @@ export const BLOG_ARTICLES: BlogProjectArticle[] = [
   {
     id: 'dynamischer-stromtarif-speicher-winter',
     slug: 'dynamische-strompreise-speicher-energiemanager',
+    articleUrl: '/ratgeber/dynamische-strompreise-speicher-energiemanager.html',
     category: 'dynamische-tarife',
     categoryLabel: 'Dynamische Stromtarife',
     readTime: '7 Min. Lesezeit',
@@ -159,6 +162,7 @@ export const BLOG_ARTICLES: BlogProjectArticle[] = [
   {
     id: 'waermepumpe-pv-energiemanager-integration',
     slug: 'waermepumpe-photovoltaik-energiemanager-sg-ready',
+    articleUrl: '/ratgeber/waermepumpe-pv-energiemanager-sg-ready.html',
     category: 'waermepumpe-hems',
     categoryLabel: 'Wärmepumpe & Energiemanager',
     readTime: '8 Min. Lesezeit',

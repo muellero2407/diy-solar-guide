@@ -138,6 +138,44 @@ export function Footer({ onOpenAdmin }: { onOpenAdmin: () => void }) {
           </div>
         </div>
 
+        <div className="pt-6 border-t border-slate-200 space-y-2">
+          <div className="text-xs font-semibold text-slate-900">
+            Vertiefende Ratgeber &amp; Kundenprojekte
+          </div>
+          <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
+            <a
+              href="/ratgeber/balkonkraftwerk-anmelden-mastr-vermieter.html"
+              className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors"
+            >
+              MaStR-Anmeldung &amp; Vermieterrecht (§ 554 BGB)
+            </a>
+            <a
+              href="/ratgeber/balkonkraftwerk-ertrag-rechner-speicher.html"
+              className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors"
+            >
+              Ertrag 485–2.000 Wp &amp; 5/10-kWh-Speicher
+            </a>
+            <a
+              href="/ratgeber/metalldachziegel-blechziegel-pv-montage.html"
+              className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors"
+            >
+              Metall-Ersatzdachziegel bei Schneelast
+            </a>
+            <a
+              href="/ratgeber/dynamische-strompreise-speicher-energiemanager.html"
+              className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors"
+            >
+              Dynamische Strompreise &amp; § 14a EnWG HEMS
+            </a>
+            <a
+              href="/ratgeber/waermepumpe-pv-energiemanager-sg-ready.html"
+              className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors"
+            >
+              Wärmepumpe + PV (SG-Ready &amp; Modbus)
+            </a>
+          </div>
+        </div>
+
         <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
           <span>© {new Date().getFullYear()} PV-Ratgeber · Christian Müller · diy-solar-guide.com</span>
           <span>
