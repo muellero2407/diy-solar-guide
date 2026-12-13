@@ -209,6 +209,13 @@ async function startServer() {
     res.status(200).type('text/markdown; charset=utf-8').sendFile(path.join(publicDir, 'index.md'));
   });
 
+  app.get('/googleb1c7caff3c262bd3.html', (_req: Request, res: Response) => {
+    res
+      .status(200)
+      .type('text/html; charset=utf-8')
+      .sendFile(path.join(publicDir, 'googleb1c7caff3c262bd3.html'));
+  });
+
   // Functional MCP JSON-RPC 2.0 endpoint
   app.get('/api/mcp', (_req: Request, res: Response) => {
     res.status(200).json({
